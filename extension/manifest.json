@@ -1,0 +1,90 @@
+{
+  "manifest_version": "0.3",
+  "name": "apple-workspace-mcp",
+  "display_name": "Apple Workspace",
+  "version": "1.0.0",
+  "description": "Open, activate, hide and quit the applications on an allow-list through AppKit's NSWorkspace and NSRunningApplication",
+  "long_description": "A local MCP server written in Swift that lets Claude open and quit the applications you allow, through AppKit's NSWorkspace and NSRunningApplication, and nothing else: no shell, no process signals, no process monitoring, and no document or URL is opened. Its purpose is the moment another server answers that its application is not running: Claude can open Music or Mail itself and repeat the call.\n\nYou choose the applications in this extension's settings, as bundle identifiers. By default they are Mail, Notes, Music, Safari, Messages, Pages, Numbers, Contacts and UTM, so it works without configuring anything and again after a reinstall. An application outside the list is never opened, named or counted, and the application that hosts this server is never quit, whatever the list says. A malformed entry is refused with a message and nothing is allowed until it is fixed.\n\nThe server runs outside the App Sandbox. Apple documents that NSRunningApplication's terminate() and forceTerminate() return false from a sandboxed app, and measured on macOS 27.3 with a throwaway application they returned false and the application kept running. The consequence is that the allow-list in the server's code is the only boundary: list only what you want Claude to be able to open and quit, and anything that can run commands, such as a terminal, only if you want that.\n\nAn application is shown by its localized name beside its bundle identifier. Opening does not bring the application to the front unless asked, adds nothing to Recent Items, and passes no argument, environment variable, document, URL or Apple event. A normal quit may return before the application exits, and an application with unsaved changes asks you and stays open; the result says so and forces nothing. A force quit is a separate tool and loses unsaved changes. Both need confirm=true and expected_name, the name the application has now: a different name is refused and nothing is done.\n\nEvery result is bounded. A listing comes one page at a time and says how much it left out and the arguments for the rest. A quantity outside its range is moved to the nearest allowed value and the result says which one was used; an argument a tool does not take is refused. Every call is bounded too: one that has not finished after 100 seconds is abandoned and answered with an error that says so.\n\nEvery call is written to a log in ~/Library/Logs/codes.eneko.mcp, readable by your account only and kept for 90 days. A line holds the tool, its effect, the name and bundle identifier of the application touched, the outcome and the duration, and never an argument.\n\nNot affiliated with or endorsed by Apple Inc.",
+  "author": {
+    "name": "eneko-codes",
+    "url": "https://github.com/eneko-codes"
+  },
+  "homepage": "https://github.com/eneko-codes/apple-workspace-mcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/eneko-codes/apple-workspace-mcp"
+  },
+  "license": "MIT",
+  "icon": "icon.png",
+  "keywords": [
+    "applications",
+    "workspace",
+    "appkit",
+    "nsworkspace",
+    "macos",
+    "apple",
+    "launch",
+    "quit"
+  ],
+  "server": {
+    "type": "binary",
+    "entry_point": "server/apple-workspace-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/server/apple-workspace-mcp",
+      "args": [
+        "--applications",
+        "${user_config.applications}"
+      ],
+      "env": {}
+    }
+  },
+  "user_config": {
+    "applications": {
+      "type": "string",
+      "title": "Applications Claude may open and quit",
+      "description": "Bundle identifiers separated by commas, at most 50, such as com.apple.Music. Only these applications can be opened, activated, hidden or quit. List a terminal or any application that runs commands only if you want Claude to be able to open it.",
+      "required": false,
+      "default": "com.apple.mail,com.apple.Notes,com.apple.Music,com.apple.Safari,com.apple.MobileSMS,com.apple.Pages,com.apple.Numbers,com.apple.AddressBook,com.utmapp.UTM"
+    }
+  },
+  "tools": [
+    {
+      "name": "workspace_status",
+      "description": "Reads the allow-list, whether each allowed application is installed, and the bounds. Changes nothing."
+    },
+    {
+      "name": "workspace_list_applications",
+      "description": "Lists the allowed applications by localized name and bundle identifier, with NSRunningApplication's properties, running or not, one page at a time."
+    },
+    {
+      "name": "workspace_open_application",
+      "description": "Launches an allowed application with NSWorkspace and waits until it reports isFinishedLaunching. Does not take the screen unless activates is true."
+    },
+    {
+      "name": "workspace_activate_application",
+      "description": "Brings a running allowed application to the front."
+    },
+    {
+      "name": "workspace_hide_application",
+      "description": "Hides every running instance of an allowed application."
+    },
+    {
+      "name": "workspace_unhide_application",
+      "description": "Unhides every running instance of an allowed application."
+    },
+    {
+      "name": "workspace_terminate_application",
+      "description": "Asks an allowed application to quit normally and waits for it to exit. Requires confirm=true and expected_name, the name the application has now."
+    },
+    {
+      "name": "workspace_force_terminate_application",
+      "description": "Ends an allowed application at once; unsaved changes are lost. Requires confirm=true and expected_name, the name the application has now."
+    }
+  ],
+  "compatibility": {
+    "claude_desktop": ">=0.10.0",
+    "platforms": [
+      "darwin"
+    ]
+  }
+}
