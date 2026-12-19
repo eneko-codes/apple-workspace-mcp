@@ -146,19 +146,19 @@ struct CatalogueTests {
         #expect(text.contains("\(Configuration.callTimeout.components.seconds) seconds"))
     }
 
-    @Test("The server answers initialize and tools/list over the protocol with the same texts")
+    @Test("The server answers server/discover and tools/list over the protocol with the same texts")
     func overProtocol() async throws {
         let handler = WorkspaceMCPServer.handler(
             allowList: .success(.standard), store: Fixtures.store(), protectedIdentifiers: [], log: { _ in })
         let initialize = try #require(
             await handler.respond(
-                to: #"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}"#))
+                to: #"{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}"#))
         let object = try #require(try JSONSerialization.jsonObject(with: Data(initialize.utf8)) as? [String: Any])
         let result = try #require(object["result"] as? [String: Any])
         #expect(result["instructions"] as? String == WorkspaceMCPServer.instructions)
-        let info = try #require(result["serverInfo"] as? [String: Any])
+        let info = try #require((result["_meta"] as? [String: Any])?["io.modelcontextprotocol/serverInfo"] as? [String: Any])
         #expect(info["name"] as? String == "apple-workspace-mcp")
-        let listing = try #require(await handler.respond(to: #"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#))
+        let listing = try #require(await handler.respond(to: #"{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}"#))
         let decoded = try #require(try JSONSerialization.jsonObject(with: Data(listing.utf8)) as? [String: Any])
         let tools = try #require((decoded["result"] as? [String: Any])?["tools"] as? [[String: Any]])
         #expect(tools.count == ToolCatalog.all().count)
