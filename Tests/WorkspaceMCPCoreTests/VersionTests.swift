@@ -29,7 +29,6 @@ struct VersionTests {
     func versionsAgree() throws {
         #expect(try manifest()["version"] as? String == WorkspaceMCPServer.version)
         #expect(try infoPlist()["CFBundleShortVersionString"] as? String == WorkspaceMCPServer.version)
-        #expect(WorkspaceMCPServer.version == "1.0.0")
     }
 
     @Test("The manifest lists exactly the tools the server offers")
