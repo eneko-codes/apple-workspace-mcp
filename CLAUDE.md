@@ -75,7 +75,7 @@ swift test
 
 **Every call runs under `Deadline`**, which abandons it after `Configuration.callTimeout`. Quitting and launching cannot be cancelled once asked, so an abandoned change may still happen; the error says so and names `workspace_list_applications` to check.
 
-**How a tool keeps to the tool standard here.** Sizes are constants in `Configuration`, and the schemas, the descriptions, the instructions and `workspace_status` quote them by interpolation. `Arguments.int` moves a quantity into its range and collects the sentence that says so; a wrong type and an argument the tool does not list are refused before any store call. `workspace_list_applications` goes through `ToolStandard.page`. `BoundsTests` and `CatalogueTests` hold the lengths, the notices and the pages.
+**How a tool keeps to the tool standard here.** Sizes are constants in `Configuration`, and the schemas and `workspace_status` quote them by interpolation. `Arguments.int` moves a quantity into its range and collects the sentence that says so; a wrong type and an argument the tool does not list are refused before any store call. `workspace_list_applications` goes through `ToolStandard.page`. `BoundsTests` and `CatalogueTests` hold the lengths, the notices and the pages.
 
 ## Icon
 
@@ -84,4 +84,4 @@ The icon is the server's own, three overlapping windows with three dots on the f
 ## Changes
 
 - Three files carry the version and must agree: `extension/manifest.json`, `WorkspaceMCPServer.version` in `Server.swift`, and `CFBundleShortVersionString` in `Resources/Info.plist`. `VersionTests` checks it.
-- The text the model reads is code: the instructions, the tool and argument descriptions and the manifest `tools` and `long_description` change in the same commit as the behaviour. A shipped string never names another server; `CatalogueTests` greps for `-mcp`.
+- The text the model reads is code: the tool and argument descriptions and the manifest `tools` and `long_description` change in the same commit as the behaviour. A shipped string never names another server; `CatalogueTests` greps for `-mcp`.

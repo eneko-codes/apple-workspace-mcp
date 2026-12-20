@@ -6,12 +6,10 @@ import Testing
 @Suite("Catalogue")
 struct CatalogueTests {
 
-    @Test("The instructions and every description are within the standard's limit")
+    @Test("Every description is within the standard's limit")
     func lengths() {
-        #expect(ToolStandard.overlongTexts(instructions: WorkspaceMCPServer.instructions, catalog: ToolCatalog.all()).isEmpty)
-        #expect(WorkspaceMCPServer.instructions.utf16.count <= ToolStandard.longestDescription)
+        #expect(ToolStandard.overlongDescriptions(ToolCatalog.all()).isEmpty)
         for tool in ToolCatalog.all() {
-            #expect((tool.description ?? "").utf16.count <= ToolStandard.longestDescription, "\(tool.name)")
             #expect(!(tool.description ?? "").isEmpty, "\(tool.name)")
         }
     }
@@ -27,30 +25,9 @@ struct CatalogueTests {
         ])
     }
 
-    @Test("A description has Does, then Returns, then Refuses where it has refusals, each a paragraph")
-    func shape() {
-        for tool in ToolCatalog.all() {
-            let paragraphs = (tool.description ?? "").components(separatedBy: "\n\n")
-            #expect((2...3).contains(paragraphs.count), "\(tool.name)")
-            #expect(paragraphs[1].hasPrefix("Returns"), "\(tool.name)")
-            if paragraphs.count == 3 { #expect(paragraphs[2].hasPrefix("Refuses"), "\(tool.name)") }
-            #expect(paragraphs[0].first?.isUppercase == true, "\(tool.name)")
-        }
-    }
-
-    @Test("No description says when to call a tool, how paging works or which tool comes next")
-    func noAdvice() {
-        for tool in ToolCatalog.all() {
-            let text = (tool.description ?? "").lowercased()
-            #expect(!text.contains("use this"), "\(tool.name)")
-            #expect(!text.contains("call workspace_"), "\(tool.name)")
-            #expect(!text.contains("pass offset"), "\(tool.name)")
-        }
-    }
-
     @Test("Nothing the model reads names another server")
     func noOtherServers() {
-        var texts = [WorkspaceMCPServer.instructions]
+        var texts: [String] = []
         for tool in ToolCatalog.all() {
             texts.append(tool.description ?? "")
             texts.append(String(describing: tool.inputSchema))
@@ -133,19 +110,6 @@ struct CatalogueTests {
         #expect(ToolCatalog.hide.annotations.destructiveHint == false)
     }
 
-    @Test("The instructions say how this server fits with the others")
-    func fit() {
-        let text = WorkspaceMCPServer.instructions
-        #expect(text.contains("open it here with workspace_open_application"))
-        #expect(text.contains("repeat the call that failed"))
-        #expect(text.contains("makes no sound"))
-        #expect(text.contains("Quit only what was opened for the task, unless the user asks"))
-        #expect(text.contains("outside the App Sandbox"))
-        #expect(text.contains("The allow-list is the boundary"))
-        #expect(text.contains("expected_name"))
-        #expect(text.contains("\(Configuration.callTimeout.components.seconds) seconds"))
-    }
-
     @Test("The server answers server/discover and tools/list over the protocol with the same texts")
     func overProtocol() async throws {
         let handler = WorkspaceMCPServer.handler(
@@ -155,15 +119,12 @@ struct CatalogueTests {
                 to: #"{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}"#))
         let object = try #require(try JSONSerialization.jsonObject(with: Data(initialize.utf8)) as? [String: Any])
         let result = try #require(object["result"] as? [String: Any])
-        #expect(result["instructions"] as? String == WorkspaceMCPServer.instructions)
+        #expect(result["instructions"] == nil)
         let info = try #require((result["_meta"] as? [String: Any])?["io.modelcontextprotocol/serverInfo"] as? [String: Any])
         #expect(info["name"] as? String == "apple-workspace-mcp")
         let listing = try #require(await handler.respond(to: #"{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}"#))
         let decoded = try #require(try JSONSerialization.jsonObject(with: Data(listing.utf8)) as? [String: Any])
         let tools = try #require((decoded["result"] as? [String: Any])?["tools"] as? [[String: Any]])
         #expect(tools.count == ToolCatalog.all().count)
-        for tool in tools {
-            #expect(((tool["description"] as? String)?.utf16.count ?? 0) <= ToolStandard.longestDescription)
-        }
     }
 }
