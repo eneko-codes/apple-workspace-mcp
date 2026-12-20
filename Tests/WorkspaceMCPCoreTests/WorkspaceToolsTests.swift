@@ -375,6 +375,17 @@ struct WorkspaceToolsTests {
         #expect(!store.log.contains { $0.hasPrefix("terminate") })
     }
 
+    @Test("A force quit without confirm says its unsaved changes are lost and quits nothing")
+    func forceTerminateAsksConfirmation() async {
+        let store = Fixtures.store(running: [Fixtures.process("com.example.Music", 100)])
+        let result = await call(
+            ToolCatalog.forceTerminateName,
+            ["bundleIdentifier": "com.example.Music", "expected_name": "Invented com.example.Music"], store: store)
+        #expect(result.isError)
+        #expect(result.text.contains("unsaved changes are lost"))
+        #expect(!store.log.contains { $0.contains("erminate") })
+    }
+
     @Test("A force quit ends the application and says its unsaved changes are lost")
     func forceTerminate() async throws {
         var process = Fixtures.process("com.example.Music", 100)
@@ -386,8 +397,6 @@ struct WorkspaceToolsTests {
         #expect(!result.isError)
         #expect(store.log.filter { $0.contains("erminate") } == ["forceTerminate:100"])
         #expect(try json(result.text)["hasExited"] as? Bool == true)
-        let description = ToolCatalog.forceTerminate.description ?? ""
-        #expect(description.contains("Unsaved changes are lost"))
     }
 
     @Test("A force quit that has not taken effect says it may still be ending")

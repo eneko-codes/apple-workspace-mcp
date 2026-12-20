@@ -50,15 +50,15 @@
   "tools": [
     {
       "name": "workspace_status",
-      "description": "Reads the allow-list, whether each allowed application is installed, and the bounds. Changes nothing."
+      "description": "Lists the allowed applications and whether each is installed."
     },
     {
       "name": "workspace_list_applications",
-      "description": "Lists the allowed applications by localized name and bundle identifier, with NSRunningApplication's properties, running or not, one page at a time."
+      "description": "Lists the allowed applications and their running state."
     },
     {
       "name": "workspace_open_application",
-      "description": "Launches an allowed application with NSWorkspace and waits until it reports isFinishedLaunching. Does not take the screen unless activates is true."
+      "description": "Launches an allowed application."
     },
     {
       "name": "workspace_activate_application",
@@ -66,19 +66,19 @@
     },
     {
       "name": "workspace_hide_application",
-      "description": "Hides every running instance of an allowed application."
+      "description": "Hides a running allowed application."
     },
     {
       "name": "workspace_unhide_application",
-      "description": "Unhides every running instance of an allowed application."
+      "description": "Unhides a running allowed application."
     },
     {
       "name": "workspace_terminate_application",
-      "description": "Asks an allowed application to quit normally and waits for it to exit. Requires confirm=true and expected_name, the name the application has now."
+      "description": "Quits an allowed application, as Quit in its menu does."
     },
     {
       "name": "workspace_force_terminate_application",
-      "description": "Ends an allowed application at once; unsaved changes are lost. Requires confirm=true and expected_name, the name the application has now."
+      "description": "Force-quits an allowed application without letting it save."
     }
   ],
   "compatibility": {
