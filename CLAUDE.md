@@ -69,7 +69,7 @@ swift test
 
 ## Architecture
 
-**Apple silicon only, deliberately.** `scripts/pack.sh` builds for arm64 alone and fails if the binary holds another architecture. The minimum is macOS 27.0; CI selects Xcode 27.2, so no symbol that exists only in the 27.3 SDK is used.
+**Apple silicon only, deliberately.** `scripts/pack.sh` builds for arm64 alone and fails if the binary holds another architecture. The minimum is macOS 27.0; no symbol that exists only in the 27.3 SDK is used, so that Xcode 27.2 can build it.
 
 **`WorkspaceStore` is the only door to AppKit.** `SystemWorkspaceStore` implements it over `NSWorkspace` and `NSRunningApplication`; the tests use `FakeWorkspaceStore`. A `RunningApplication` is one instance with its state and the five requests; the store hands out fresh ones on every call. `Pause` is the only clock: the waits count the time they asked it to sleep, so `FakePause` makes them instant and exact.
 

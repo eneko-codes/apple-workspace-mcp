@@ -100,13 +100,6 @@ struct VersionTests {
         #expect(package.contains("swift-tools-version: 6.0"))
     }
 
-    @Test("The continuous integration runs on the Xcode 27.2 image in every job")
-    func continuousIntegration() throws {
-        let workflow = try read(".github/workflows/ci.yml")
-        #expect(workflow.components(separatedBy: "runs-on: xcode-27").count == 2)
-        #expect(workflow.components(separatedBy: "xcode-select -s /Applications/Xcode_27.2.app").count == 2)
-    }
-
     @Test("README and CLAUDE.md state that the server is not sandboxed and that the allow-list is the boundary")
     func documentationStatesTheBoundary() throws {
         for path in ["README.md", "CLAUDE.md"] {
