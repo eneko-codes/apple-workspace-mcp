@@ -42,7 +42,7 @@ Every result shows `localizedName` beside `bundleIdentifier`. A running applicat
 
 ## Native surface not used
 
-- **`OpenConfiguration.arguments`, `environment`, `appleEvent`, `architecture`, `hidesOthers`, `createsNewApplicationInstance=true`, and any application path.** Each would let an allowed application be used for something the owner did not allow: a command line, an environment, a first Apple event, hiding every other application, a second instance. `SourceRulesTests` fails if they appear.
+- **`OpenConfiguration.arguments`, `environment`, `appleEvent`, `architecture`, `hidesOthers`, `createsNewApplicationInstance=true`, and any application path.** Each would let an allowed application be used for something the owner did not allow: a command line, an environment, a first Apple event, hiding every other application, a second instance. `SourceRulesTests` fails on `configuration.arguments`, `configuration.environment`, `hidesOthers = true` and `createsNewApplicationInstance = true`.
 - **`NSWorkspace.open(_:)` and the other ways to open a document or URL**, `urlsForApplications(...)`, `frontmostApplication`, `menuBarOwningApplication`, the full `runningApplications` list. They would name or count applications outside the list.
 - **`NSRunningApplication.init(processIdentifier:)`**, `executableURL`, `executableArchitecture`, `icon`, `ownsMenuBar`, `terminateAutomaticallyTerminableApplications()`. Applications are addressed by `bundleIdentifier` only.
 - **`activate(from:options:)`**, the cooperative activation of macOS 14, which needs another application to yield.
